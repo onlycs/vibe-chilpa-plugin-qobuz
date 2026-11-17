@@ -1,0 +1,32 @@
+{
+  "id": "page.angad.qobuz",
+  "name": "Qobuz",
+  "version": "0.1.0",
+  "api_version": 1,
+  "kind": "source",
+  "runtime": "process",
+  "author": "Angad Tendulkar",
+  "description": "Third-party Qobuz search, discovery, favorites, playlists and playback in Chilpa. Requires a Qobuz subscription for full tracks. Sign in in your browser; the session token stays in this plugin's private data. Based on QBZ's Qobuz client.",
+  "icon": "icon.svg",
+  "capabilities": [
+    {
+      "type": "network",
+      "domains": [
+        "www.qobuz.com",
+        "play.qobuz.com",
+        "static.qobuz.com",
+        "streaming-qobuz-std.akamaized.net"
+      ]
+    },
+    {
+      "type": "register_source"
+    },
+    {
+      "type": "register_panel"
+    },
+    {
+      "type": "own_account",
+      "keyring": false
+    }
+  ]
+}

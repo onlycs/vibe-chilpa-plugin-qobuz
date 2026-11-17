@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Build the plugin for this machine and package it as an installable ZIP."""
+import hashlib
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+import zipfile
+
+root = pathlib.Path(__file__).resolve().parents[1]
+manifest = json.loads((root / "manifest.json").read_text())
+cargo = json.loads(subprocess.check_output(["cargo", "metadata", "--format-version", "1", "--no-deps"], cwd=root))
+assert cargo["packages"][0]["version"] == manifest["version"], "Cargo.toml and manifest.json versions differ"
+triple = next(line.split(": ", 1)[1] for line in subprocess.check_output(["rustc", "-vV"], text=True).splitlines()
+              if line.startswith("host: "))
+platform = {"x86_64-unknown-linux-gnu": "linux-x86_64", "aarch64-apple-darwin": "macos-aarch64"}.get(triple, triple)
+
+subprocess.run(["cargo", "build", "--locked", "--release", "--target", triple, "--bin", "plugin"], cwd=root, check=True)
+source = pathlib.Path(cargo["target_directory"]) / triple / "release" / "plugin"
+
+folder = root / "dist" / f'chilpa-pg-qobuz-{manifest["version"]}-{platform}'
+if folder.exists():
+    shutil.rmtree(folder)
+folder.mkdir(parents=True)
+names = ("plugin", "manifest.json", "icon.svg", "LICENSE", "NOTICE", "README.md")
+shutil.copy2(source, folder / "plugin")
+for name in names[1:]:
+    shutil.copy2(root / name, folder / name)
+if sys.platform == "darwin":
+    subprocess.run(["codesign", "--force", "--sign", "-", str(folder / "plugin")], check=True)
+
+archive = folder.parent / f"{folder.name}.zip"
+with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as package:
+    for name in names:
+        info = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        info.external_attr = (0o755 if name == "plugin" else 0o644) << 16
+        info.compress_type = zipfile.ZIP_DEFLATED
+        package.writestr(info, (folder / name).read_bytes())
+assert archive.stat().st_size <= 64 * 1024 * 1024, "Host package limit"
+print(f"{archive}\nSHA256 {hashlib.sha256(archive.read_bytes()).hexdigest()}")

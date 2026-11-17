@@ -1,0 +1,14 @@
+Qobuz for Chilpa
+
+The Qobuz protocol handling in this plugin (reading the web player's
+application id and secrets, request signing, the browser OAuth exchange and
+stream resolution with format fallback) is adapted from the qbz-qobuz crate of
+QBZ (https://github.com/vicrodh/qbz), MIT License,
+Copyright (c) 2024 blitzkriegfc.
+
+The JSON-RPC worker loop follows the structure of chilpa-pg-tidal
+(https://github.com/vicrodh/chilpa-pg-tidal) and the contract documented in
+chilpa-plugins-sdk (https://github.com/vicrodh/chilpa-plugins-sdk).
+
+Qobuz is a trademark of its owner. This plugin is not affiliated with or
+endorsed by Qobuz.
